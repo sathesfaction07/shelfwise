@@ -1,37 +1,23 @@
-"""
-Model pricing configuration - kept in ONE place (spec section 37) rather
-than hardcoded throughout the codebase. Values are illustrative; check the
-current Bedrock pricing page and update model_pricing.json for real use.
-"""
+"""What a call costs, from the price list in model_pricing.json."""
 import json
-import os
-
-_PRICING_FILE = os.path.join(os.path.dirname(__file__), "model_pricing.json")
-
-_DEFAULT_PRICING = {
-    "anthropic.claude-haiku-4-5-20251001-v1:0": {
-        "input_price_per_million": 1.00,
-        "output_price_per_million": 5.00,
-    },
-    "anthropic.claude-sonnet-4-6-20260101-v1:0": {
-        "input_price_per_million": 3.00,
-        "output_price_per_million": 15.00,
-    },
-}
+from functools import cache
+from pathlib import Path
 
 
-def load_pricing() -> dict:
-    if os.path.exists(_PRICING_FILE):
-        with open(_PRICING_FILE, encoding="utf-8") as f:
-            return json.load(f)
-    return _DEFAULT_PRICING
+class UnknownPriceError(ValueError):
+    """No price is listed for this model, so its cost could not be limited."""
 
 
-def get_model_pricing(model_id: str) -> dict:
-    pricing = load_pricing()
-    if model_id not in pricing:
-        raise KeyError(
-            f"No pricing configured for model_id={model_id!r}. "
-            f"Add it to src/product_intelligence/finops/model_pricing.json"
-        )
-    return pricing[model_id]
+@cache
+def _prices() -> dict:
+    return json.loads(Path(__file__).with_name("model_pricing.json").read_text(encoding="utf-8"))
+
+
+def cost(model_id: str, input_tokens: int, output_tokens: int) -> float:
+    if model_id not in _prices():
+        raise UnknownPriceError(
+            f"No price is listed for the model {model_id!r}, so its spending can't be limited. "
+            "Add it to src/product_intelligence/finops/model_pricing.json.")
+    price = _prices()[model_id]
+    return (input_tokens * price["input_per_million"]
+            + output_tokens * price["output_per_million"]) / 1_000_000

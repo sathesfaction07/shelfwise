@@ -1,61 +1,41 @@
-#!/usr/bin/env python3
-"""
-OPTIONAL script (spec section 40) - retrieves actual Bedrock spend from AWS
-Cost Explorer, if the account has the required permissions
-(ce:GetCostAndUsage). This is not required for the basic demo.
+"""What AWS really charged for Bedrock, to compare with this program's own estimate (/budget).
 
-IMPORTANT: the application's own FinOps estimate (finops/usage.py) will
-never exactly match your AWS invoice - Cost Explorer data typically lags
-by up to 24 hours and reflects negotiated/actual billing, while the
-application estimate is computed client-side from token counts and the
-prices in finops/model_pricing.json. Use this script to compare the two,
-not to treat either one as ground truth on its own.
-
-Usage:
+AWS charges about $0.01 for each time you run this. The figures lag by up to a day. Usage:
   python scripts/billing_report.py --days 7
 """
 import argparse
-import sys
-import os
-from datetime import date, timedelta
+from datetime import timedelta
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+from product_intelligence import config, store
 
-from product_intelligence import config
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--days", type=int, default=7)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--days", type=int, default=7)
-    args = parser.parse_args()
+def bedrock_costs(days: list[dict]) -> dict[str, float]:
+    """Cost per day. Claude is billed under names like "Claude Haiku 5.5 (Amazon Bedrock
+    Edition)", not under "Amazon Bedrock", so every service with Bedrock in its name counts."""
+    return {day["TimePeriod"]["Start"]: sum(
+        float(g["Metrics"]["UnblendedCost"]["Amount"]) for g in day["Groups"]
+        if "bedrock" in g["Keys"][0].lower()) for day in days}
 
-    if config.AWS_MODE == "floci":
-        parser.error("Cost Explorer billing is not meaningful in Floci; use /budget for estimates")
 
+def main(argv: list[str] | None = None) -> None:
+    args = parser.parse_args(argv)
+    if config.AI_MODE != "aws":
+        parser.error("set AWS_MODE=aws first; nothing else is billed by AWS")
     import boto3
 
-    ce = boto3.client("ce", region_name="us-east-1")  # Cost Explorer is a global/us-east-1 API
-    end = date.today()
-    start = end - timedelta(days=args.days)
-
-    response = ce.get_cost_and_usage(
-        TimePeriod={"Start": start.isoformat(), "End": end.isoformat()},
-        Granularity="DAILY",
-        Metrics=["UnblendedCost"],
-        Filter={"Dimensions": {"Key": "SERVICE", "Values": ["Amazon Bedrock"]}},
-    )
-
-    print(f"AWS Cost Explorer - Amazon Bedrock spend, {start} to {end}")
-    print("-" * 50)
-    total = 0.0
-    for day in response["ResultsByTime"]:
-        amount = float(day["Total"]["UnblendedCost"]["Amount"])
-        total += amount
-        print(f"{day['TimePeriod']['Start']}: ${amount:.4f}")
-    print("-" * 50)
-    print(f"Total: ${total:.4f}")
-    print("\nCompare this against the application's own estimate from "
-          "finops/report.py or last_run_report.json - they will not match exactly.")
+    end = store.today()
+    answer = boto3.client("ce", region_name="us-east-1").get_cost_and_usage(
+        TimePeriod={"Start": (end - timedelta(days=args.days)).isoformat(),
+                    "End": end.isoformat()},
+        Granularity="DAILY", Metrics=["UnblendedCost"],
+        GroupBy=[{"Type": "DIMENSION", "Key": "SERVICE"}])
+    costs = bedrock_costs(answer["ResultsByTime"])
+    for day, cost in costs.items():
+        print(f"{day}  ${cost:.4f}")
+    print(f"Total       ${sum(costs.values()):.4f}")
 
 
 if __name__ == "__main__":

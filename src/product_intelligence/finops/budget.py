@@ -1,75 +1,52 @@
+"""The daily limit on AI spending.
+
+Before each AI call the most it could cost is checked against what is left for the day, so the
+limit is never passed. The total is kept in a file, so restarting the program doesn't reset it.
+The amounts are this program's own estimate, not the AWS bill.
 """
-Daily LLM budget guard (ported from bedrock-review-intel).
+import threading
+from pathlib import Path
 
-A process-wide accumulator that tracks estimated LLM spend for the current
-calendar day and blocks new Bedrock calls once the configured ceiling
-(config.DAILY_COST_BUDGET_USD) is reached. Resets automatically at
-day rollover.
-
-This is an application-side estimate, not an AWS invoice value - the
-CloudWatch EstimatedLLMCost alarm (infrastructure/template.yaml) is the
-authoritative cloud-side guard.
-"""
-from datetime import date
-
-from product_intelligence import config
-from product_intelligence.observability.logging import log_event
+from product_intelligence import config, store
 
 
 class BudgetExceededError(Exception):
-    """Raised before a Bedrock call when the daily cost ceiling is reached."""
+    """The next AI call could take today's spending over the limit."""
 
 
-class _DailyBudget:
-    def __init__(self):
-        self._day = date.today()
-        self._total_cost_usd = 0.0
-        self._calls = 0
+class DailyBudget:
+    def __init__(self, path: Path | None = None):
+        self._path = path
+        self._lock = threading.Lock()
 
-    def _roll_if_new_day(self):
-        today = date.today()
-        if today != self._day:
-            log_event("budget_day_rollover", previous_day=str(self._day),
-                      previous_total_usd=round(self._total_cost_usd, 6))
-            self._day = today
-            self._total_cost_usd = 0.0
-            self._calls = 0
+    def _file(self) -> Path:
+        return self._path or config.STORE / "spending.json"
 
-    def check(self):
-        """Raises BudgetExceededError if today's spend has hit the ceiling."""
-        self._roll_if_new_day()
-        limit = config.DAILY_COST_BUDGET_USD
-        if self._total_cost_usd >= limit:
+    def today(self) -> dict:
+        fresh = {"day": store.today().isoformat(), "spent": 0.0, "calls": 0, "by_agent": {}}
+        try:
+            saved = store.read(self._file(), fresh)
+        except ValueError:
             raise BudgetExceededError(
-                f"Daily LLM budget of ${limit:.2f} reached "
-                f"(spent ~${self._total_cost_usd:.4f} across {self._calls} calls today). "
-                f"Raise DAILY_COST_BUDGET_USD in .env to continue."
-            )
+                f"{self._file()} is damaged, so today's spending is unknown. "
+                "AI calls are stopped. Delete the file to start again.") from None
+        return saved if saved["day"] == fresh["day"] else fresh
 
-    def record(self, cost_usd: float):
-        self._roll_if_new_day()
-        self._total_cost_usd += cost_usd
-        self._calls += 1
-        limit = config.DAILY_COST_BUDGET_USD
-        utilization = (self._total_cost_usd / limit * 100) if limit > 0 else 0.0
-        log_event(
-            "budget_update",
-            spent_today_usd=round(self._total_cost_usd, 6),
-            daily_limit_usd=limit,
-            utilization_percent=round(utilization, 2),
-            calls_today=self._calls,
-        )
+    def check(self, could_cost: float = 0.0) -> None:
+        limit, day = config.DAILY_COST_BUDGET_USD, self.today()
+        if day["spent"] + could_cost > limit or limit <= 0:
+            raise BudgetExceededError(
+                f"Daily AI budget of ${limit:.2f} reached: ${day['spent']:.4f} spent in "
+                f"{day['calls']} calls today, and the next call could cost ${could_cost:.4f}. "
+                "It starts again at midnight UTC.")
 
-    @property
-    def spent_today_usd(self) -> float:
-        self._roll_if_new_day()
-        return self._total_cost_usd
-
-    @property
-    def calls_today(self) -> int:
-        self._roll_if_new_day()
-        return self._calls
+    def record(self, cost: float, agent: str = "unknown") -> None:
+        with self._lock:
+            day = self.today()
+            day["spent"] = round(day["spent"] + cost, 8)
+            day["calls"] += 1
+            day["by_agent"][agent] = round(day["by_agent"].get(agent, 0.0) + cost, 8)
+            store.write(self._file(), day)
 
 
-# Process-wide singleton
-daily_budget = _DailyBudget()
+daily_budget = DailyBudget()

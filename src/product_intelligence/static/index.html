@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelfwise</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; --page:#f5f6f4; --card:#fff; --ink:#1d2320; --soft:#5c6660;
+    --line:#d9ded9; --main:#1f6f54; --on-main:#fff; --good:#1f6f54; --bad:#a5421c; --note:#fdf3dc; }
+  @media (prefers-color-scheme: dark) { :root { --page:#141816; --card:#1d2320; --ink:#e8ece9;
+    --soft:#a3ada7; --line:#343c38; --main:#6cc7a4; --on-main:#10201a; --good:#7ed3b1;
+    --bad:#f0a07d; --note:#3a3220; } }
+  * { box-sizing:border-box } [hidden] { display:none !important }
+  body { margin:0; background:var(--page); color:var(--ink); font:16px/1.5 system-ui,sans-serif }
+  main { max-width:60rem; margin:auto; padding:1.5rem 1rem 4rem }
+  h1 { margin:0; font-size:1.6rem } h2 { font-size:1.1rem; margin:1.75rem 0 .6rem }
+  p { margin:.3rem 0 } .soft { color:var(--soft); font-size:.9rem }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:.6rem; padding:1rem;
+    margin-top:.8rem } .note { background:var(--note) }
+  form { display:flex; flex-wrap:wrap; gap:.75rem; align-items:end }
+  label { display:grid; gap:.2rem; font-size:.85rem; color:var(--soft) } label.wide { flex:1 1 16rem }
+  input,select,button { font:inherit; padding:.5rem .65rem; border-radius:.4rem;
+    border:1px solid var(--line); background:var(--page); color:var(--ink); width:100% }
+  input[type=number] { width:8rem }
+  button { background:var(--main); color:var(--on-main); border:0; font-weight:600; cursor:pointer;
+    width:auto } button:disabled { opacity:.6; cursor:default }
+  button.try { background:none; color:var(--main); text-decoration:underline; padding:.1rem .3rem;
+    font-weight:400 }
+  :focus-visible { outline:2px solid var(--main); outline-offset:2px }
+  ul { margin:.4rem 0; padding-left:1.2rem } .for li { color:var(--good) } .against li { color:var(--bad) }
+  .best { border:2px solid var(--main) } .best h3 { font-size:1.3rem } h3 { margin:0; font-size:1.05rem }
+  .head { display:flex; justify-content:space-between; gap:1rem; align-items:baseline }
+  .score { font-size:1.4rem; font-weight:700; font-variant-numeric:tabular-nums }
+  .parts { display:grid; grid-template-columns:max-content 1fr max-content; gap:.2rem .7rem;
+    align-items:center; font-size:.85rem; margin-top:.7rem }
+  .bar { height:.45rem; background:var(--line); border-radius:9px; overflow:hidden }
+  .bar i { display:block; height:100%; background:var(--main) } .bar.none { background:
+    repeating-linear-gradient(45deg,var(--line) 0 5px,transparent 5px 10px) }
+  #steps { margin:.5rem 0 0; max-height:12rem; overflow:auto; font-size:.9rem }
+</style>
+</head>
+<body>
+<main>
+  <h1>Shelfwise</h1>
+  <p id="about" class="soft">Compares products on evidence, and says why.</p>
+
+  <div class="card">
+    <form id="form">
+      <label class="wide">What are you looking for?
+        <input id="product" required maxlength="200" autocomplete="off"></label>
+      <label>Shop <select id="country"></select></label>
+      <label>At least (stars) <input id="min_rating" type="number" min="0" max="5" step="0.1"></label>
+      <label><span>At most (<span id="money">$</span>)</span>
+        <input id="max_price" type="number" min="0" step="0.01"></label>
+      <label>Reviews from the last (days)
+        <input id="review_window_days" type="number" min="7" max="366" step="1"></label>
+      <button id="go">Compare</button>
+    </form>
+    <p id="shelves" class="soft" hidden></p>
+  </div>
+
+  <div id="progress" class="card" hidden aria-live="polite">
+    <strong id="status"></strong> <span id="pages" class="soft"></span>
+    <ul id="steps"></ul>
+  </div>
+  <div id="notes" class="card note" hidden></div>
+  <section id="best"></section>
+  <section id="products"></section>
+  <section id="left"></section>
+  <p id="spent" class="soft"></p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const make = (tag, text, cls) => { const e = document.createElement(tag);
+  if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const STEP = {discovery:"Finding products", review:"Reading reviews", pricing:"Checking prices",
+  recommendation:"Choosing"};
+const PART = {review:"Recent reviews", rating:"Star rating", price:"Price against usual",
+  trend:"Getting better or worse"};
+let settings, entries = [];
+
+async function start() {
+  settings = await (await fetch("/settings")).json();
+  const sample = settings.data === "sample";
+  $("about").textContent = (sample ? "This is the sample shop: every product, price and review is invented. "
+      : "Reads live Amazon pages, which Amazon's rules don't allow without permission. ")
+    + (settings.ai === "off" ? "No AI is used; every result is plain sums."
+       : `An AI (${settings.model}) writes the summaries. The score is plain sums.`);
+  for (const [code, [site]] of Object.entries(settings.marketplaces))
+    $("country").append(new Option(sample ? "Sample shop" : `${code} (${site})`, code));
+  $("review_window_days").placeholder = settings.window_days;
+  if (sample) {
+    $("shelves").hidden = false; $("shelves").append("Try: ");
+    for (const name of settings.shelves) {
+      const b = make("button", name, "try"); b.type = "button";
+      b.onclick = () => { $("product").value = name; $("form").requestSubmit(); };
+      $("shelves").append(b);
+    }
+  }
+  $("country").onchange = () => { $("money").textContent = settings.marketplaces[$("country").value][1]; };
+  showBudget();
+}
+
+async function showBudget() {
+  if (settings.ai === "off") return;
+  const day = await (await fetch("/budget")).json();
+  $("spent").textContent = day.error || `AI spending today, by our own estimate: $${day.spent.toFixed(4)}`
+    + ` of $${day.limit.toFixed(2)}, in ${day.calls} calls.`;
+}
+
+function note(text) { $("notes").hidden = false; $("notes").append(make("p", text)); }
+function list(items, cls) { const ul = make("ul", null, cls); ul.append(...items.map(i => make("li", i))); return ul; }
+const money = p => p.price == null ? "no price shown"
+  : p.currency + p.price.toLocaleString("en", {maximumFractionDigits:2});
+
+function card({product, reviews, pricing, scores}) {
+  const c = make("div", null, "card"), head = make("div", null, "head");
+  head.append(make("h3", product.title), make("span", scores.overall_score.toFixed(2), "score"));
+  const stars = product.rating == null ? "no stars yet"
+    : `${product.rating} stars from ${product.review_count ?? "an unknown number of"} ${product.review_count === 1 ? "buyer" : "buyers"}`;
+  c.append(head, make("p", `${money(product)}, ${stars}`, "soft"), make("p", reviews.summary));
+  const who = reviews.source === "AI" ? " (words chosen by AI)" : "";
+  if (reviews.positive_themes.length) c.append(make("p", `Good reviews mention${who}: ${reviews.positive_themes.join(", ")}`, "soft"));
+  if (reviews.negative_themes.length) c.append(make("p", `Bad reviews mention${who}: ${reviews.negative_themes.join(", ")}`, "soft"));
+  const parts = make("div", null, "parts");
+  for (const [name, label] of Object.entries(PART)) {
+    const known = !scores.missing.includes(name), value = scores[name + "_score"];
+    const bar = make("div", null, known ? "bar" : "bar none");
+    if (known) { const i = make("i"); i.style.width = value * 100 + "%"; bar.append(i); }
+    parts.append(make("span", `${label} (${Math.round(settings.weights[name] * 100)}%)`), bar,
+      make("span", known ? value.toFixed(2) : "not known"));
+  }
+  c.append(parts); return c;
+}
+
+const on = {
+  say: d => $("steps").append(make("li", `${d.agent}: ${d.message}`)),
+  stage: d => { if (d.status === "active") $("status").textContent = STEP[d.stage] + "…"; },
+  heartbeat: d => { $("pages").textContent = `${d.seconds} seconds so far`; },
+  pages: d => { $("pages").textContent = `${d.search_pages + d.product_pages} pages opened, ${d.reviews} reviews read`; },
+  warning: d => note(d.message),
+  error: d => note(d.error),
+  product_result: d => { entries.push(d); entries.sort((a, b) => b.scores.overall_score - a.scores.overall_score);
+    $("products").replaceChildren(make("h2", "All compared, best first"), ...entries.map(card)); },
+  left_out: d => { if (d.products.length) $("left").replaceChildren(make("h2", "Left out, and why"),
+    list(d.products.map(p => `${p.title}: ${p.reason}`))); },
+  recommendation: d => {
+    const c = make("div", null, "card best"), head = make("div", null, "head");
+    head.append(make("h3", d.title), make("span", d.verdict + " choice", "soft"));
+    c.append(head, make("p", d.reason), list(d.strengths, "for"), list(d.weaknesses, "against"));
+    if (d.source === "AI") c.append(make("p", "Explained by AI. The choice itself is plain sums.", "soft"));
+    $("best").replaceChildren(make("h2", "Best choice"), c); },
+  done: d => { $("status").textContent = d.complete ? "Done" : "Stopped"; $("pages").textContent = ""; },
+};
+
+$("form").onsubmit = async event => {
+  event.preventDefault();
+  entries = []; $("go").disabled = true; $("notes").hidden = true; $("progress").hidden = false;
+  for (const id of ["notes", "best", "products", "left", "steps"]) $(id).replaceChildren();
+  $("status").textContent = "Starting…"; $("pages").textContent = "";
+  const search = {};
+  for (const id of ["product", "country", "min_rating", "max_price", "review_window_days"]) search[id] = $(id).value;
+  let finished = false;
+  try {
+    const answer = await fetch("/analyze", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(search)});
+    if (!answer.ok) throw new Error((await answer.json()).error);
+    const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader();
+    for (let rest = "";;) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      const blocks = (rest + value).split("\n\n"); rest = blocks.pop();
+      for (const block of blocks) {
+        const [, name, data] = block.match(/^event: (\w+)\ndata: (.*)$/s);
+        on[name]?.(JSON.parse(data)); finished ||= name === "done";
+      }
+    }
+    if (!finished) throw new Error("The connection stopped before the search was finished.");
+  } catch (problem) { note(problem.message); $("status").textContent = "Stopped"; }
+  $("go").disabled = false; showBudget();
+};
+start();
+</script>
+</body>
+</html>

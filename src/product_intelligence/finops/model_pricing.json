@@ -1,22 +1,7 @@
 {
-  "anthropic.claude-haiku-4-5-20251001-v1:0": {
-    "input_price_per_million": 1.00,
-    "output_price_per_million": 5.00
-  },
-  "us.anthropic.claude-haiku-4-5-20251001-v1:0": {
-    "input_price_per_million": 1.00,
-    "output_price_per_million": 5.00
-  },
-  "anthropic.claude-sonnet-4-6-20260101-v1:0": {
-    "input_price_per_million": 3.00,
-    "output_price_per_million": 15.00
-  },
-  "us.anthropic.claude-sonnet-4-6-20260101-v1:0": {
-    "input_price_per_million": 3.00,
-    "output_price_per_million": 15.00
-  },
-  "amazon.nova-micro-v1:0": {
-    "input_price_per_million": 0.035,
-    "output_price_per_million": 0.14
-  }
+  "us.anthropic.claude-haiku-5-5": {"input_per_million": 0.11, "output_per_million": 0.55},
+  "global.anthropic.claude-haiku-5-5": {"input_per_million": 0.10, "output_per_million": 0.50},
+  "us.anthropic.claude-haiku-4-5-20251001-v1:0": {"input_per_million": 1.10, "output_per_million": 5.50},
+  "global.anthropic.claude-haiku-4-5-20251001-v1:0": {"input_per_million": 1.00, "output_per_million": 5.00},
+  "amazon.nova-micro-v1:0": {"input_per_million": 0.035, "output_per_million": 0.14}
 }

@@ -1,42 +1,27 @@
-"""
-Deterministic price analysis. No LLM involved - see spec section 21.
-"""
+"""Is today's price better or worse than usual? Plain sums, no AI."""
+from datetime import date, timedelta
+
+from product_intelligence import store
 
 
-def analyze_price_history(price_history: list[dict]) -> dict:
+def analyze_price_history(history: list[dict], days: int = 90) -> dict:
+    """Compare the newest price with the usual (middle) price of the days before it.
+
+    With one price there is nothing to compare, so the trend is marked as not available.
     """
-    price_history: list of {asin, date, country, price} sorted or unsorted, ISO date strings.
-    Returns current/previous/min/max/avg price and percent change.
-    If there are fewer than 2 observations, trend fields are marked unavailable
-    rather than invented (see spec section 62 - No-Data Rule).
-    """
-    if not price_history:
-        return {
-            "current_price": None,
-            "previous_price": None,
-            "min_price": None,
-            "max_price": None,
-            "avg_price": None,
-            "price_change_percent": None,
-            "trend_available": False,
-        }
-
-    sorted_prices = sorted(price_history, key=lambda p: p["date"])
-    prices = [p["price"] for p in sorted_prices]
-
-    current_price = prices[-1]
-    previous_price = prices[-2] if len(prices) >= 2 else None
-
-    price_change_percent = None
-    if previous_price is not None and previous_price != 0:
-        price_change_percent = round((current_price - previous_price) / previous_price * 100, 2)
-
+    seen = sorted(history, key=lambda p: p["date"])
+    if not seen:
+        return {"current_price": None, "usual_price": None, "price_change_percent": None,
+                "prices_seen": 0, "trend_available": False}
+    newest = seen[-1]
+    since = (date.fromisoformat(newest["date"]) - timedelta(days=days)).isoformat()
+    before = [p["price"] for p in seen if since <= p["date"] < newest["date"] and p["price"] > 0]
+    usual = store.usual(before) if before else None
     return {
-        "current_price": current_price,
-        "previous_price": previous_price,
-        "min_price": min(prices),
-        "max_price": max(prices),
-        "avg_price": round(sum(prices) / len(prices), 2),
-        "price_change_percent": price_change_percent,
-        "trend_available": previous_price is not None,
+        "current_price": newest["price"],
+        "usual_price": usual,
+        "price_change_percent":
+            round((newest["price"] - usual) / usual * 100, 1) if usual else None,
+        "prices_seen": len(before) + 1,
+        "trend_available": usual is not None,
     }

@@ -1,55 +1,20 @@
-"""
-Deterministic rating-trend analysis, derived from review timestamps.
-No LLM involved - see spec section 22.
-"""
-from collections import defaultdict
+"""Are the reviews getting better or worse? Plain sums, no AI."""
+from datetime import date, timedelta
+
+from product_intelligence import store
+
+# With fewer reviews than this on either side, one unhappy buyer would look like a trend.
+MIN_REVIEWS_EACH_HALF = 3
 
 
-def monthly_rating_trend(reviews: list[dict]) -> list[dict]:
-    """
-    Groups reviews by calendar month (YYYY-MM) and returns the average rating
-    per month, sorted chronologically. Used to show a rating trend without
-    requiring a separate ratings-history dataset.
-    """
-    buckets: dict[str, list[int]] = defaultdict(list)
-    for r in reviews:
-        month_key = r["date"][:7]  # "YYYY-MM"
-        buckets[month_key].append(r["rating"])
-
-    trend = []
-    for month in sorted(buckets.keys()):
-        ratings = buckets[month]
-        trend.append({
-            "month": month,
-            "avg_rating": round(sum(ratings) / len(ratings), 2),
-            "review_count": len(ratings),
-        })
-    return trend
-
-
-def rating_change(reviews: list[dict]) -> dict:
-    """
-    Returns current vs. previous month average rating and the delta.
-    Marks trend unavailable rather than inventing values if there's
-    less than two months of data (spec section 62 - No-Data Rule).
-    """
-    trend = monthly_rating_trend(reviews)
-    if len(trend) < 2:
-        current = trend[-1]["avg_rating"] if trend else None
-        return {
-            "current_rating": current,
-            "previous_rating": None,
-            "rating_change": None,
-            "trend_available": False,
-            "monthly_trend": trend,
-        }
-
-    current_rating = trend[-1]["avg_rating"]
-    previous_rating = trend[-2]["avg_rating"]
-    return {
-        "current_rating": current_rating,
-        "previous_rating": previous_rating,
-        "rating_change": round(current_rating - previous_rating, 2),
-        "trend_available": True,
-        "monthly_trend": trend,
-    }
+def rating_change(reviews: list[dict], window_days: int, today: date | None = None) -> dict:
+    """Compare the average rating in the newer half of the window with the older half."""
+    middle = ((today or store.today()) - timedelta(days=window_days / 2)).isoformat()
+    older = [r["rating"] for r in reviews if r["date"] < middle]
+    newer = [r["rating"] for r in reviews if r["date"] >= middle]
+    known = min(len(older), len(newer)) >= MIN_REVIEWS_EACH_HALF
+    before = round(sum(older) / len(older), 2) if known else None
+    now = round(sum(newer) / len(newer), 2) if known else None
+    return {"rating_before": before, "rating_now": now,
+            "rating_change": round(now - before, 2) if known else None,
+            "rating_trend_available": known}

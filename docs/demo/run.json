@@ -4,26 +4,25 @@
    "stars": 4.7,
    "price_change_percent": 30.0,
    "rating_change": -1.25,
-   "score": 0.494
+   "score": 0.444
   },
   "Headphones B": {
    "stars": 4.4,
    "price_change_percent": -20.0,
    "rating_change": 0.5,
-   "score": 0.879
+   "score": 0.781
   }
  },
  "new_product_prices": {
   "current_price": 34.99,
-  "previous_price": null,
-  "min_price": 34.99,
-  "max_price": 34.99,
-  "avg_price": 34.99,
+  "usual_price": null,
   "price_change_percent": null,
+  "prices_seen": 1,
   "trend_available": false
  },
  "budget": {
-  "searches_paid_for": 9,
-  "message": "Daily LLM budget of $0.05 reached (spent ~$0.0540 across 9 calls today). Raise DAILY_COST_BUDGET_USD in .env to continue."
+  "searches_paid_for": 8,
+  "spent": 0.048,
+  "message": "Daily AI budget of $0.05 reached: $0.0480 spent in 8 calls today, and the next call could cost $0.0060. It starts again at midnight UTC."
  }
 }

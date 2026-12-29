@@ -1,0 +1,364 @@
+{
+ "note": "Every product, price and review here is invented. Reviews are [days ago, stars, text], prices are [days ago, price].",
+ "shelves": {
+  "wireless headphones": [
+   {
+    "asin": "SMPLHEAD01",
+    "title": "Halden Over-Ear Headphones",
+    "price": 59.0,
+    "currency": "$",
+    "rating": 4.7,
+    "review_count": 2140,
+    "monthly_purchases": 900,
+    "histogram": {
+     "5": 78,
+     "4": 12,
+     "3": 4,
+     "2": 3,
+     "1": 3
+    },
+    "prices": [
+     [80, 45.0],
+     [50, 45.0],
+     [20, 47.0],
+     [0, 59.0]
+    ],
+    "reviews": [
+     [84, 5, "Lovely sound and the battery lasts all week."],
+     [76, 5, "So comfortable I forget they are on."],
+     [70, 5, "Great bass, easy to set up."],
+     [61, 4, "Good sound for the price."],
+     [33, 3, "The headband creaks now. Sound is still fine."],
+     [26, 2, "One side stopped working after two months."],
+     [17, 3, "Sound is good but the plastic hinge cracked."],
+     [9, 2, "Hinge broke. Not sturdy at all."]
+    ]
+   },
+   {
+    "asin": "SMPLHEAD02",
+    "title": "Marlow Wireless Headphones",
+    "price": 48.0,
+    "currency": "$",
+    "rating": 4.4,
+    "review_count": 860,
+    "monthly_purchases": 400,
+    "histogram": {
+     "5": 62,
+     "4": 24,
+     "3": 7,
+     "2": 4,
+     "1": 3
+    },
+    "prices": [
+     [75, 60.0],
+     [45, 60.0],
+     [15, 59.0],
+     [0, 48.0]
+    ],
+    "reviews": [
+     [88, 4, "Decent sound, a bit tight at first."],
+     [72, 3, "Bluetooth lost its connection twice."],
+     [66, 4, "Good value."],
+     [52, 4, "Battery is fine for a day of work."],
+     [38, 5, "After the update the bluetooth connection is rock solid."],
+     [29, 5, "Clear sound and a solid build."],
+     [21, 4, "Comfortable for long calls."],
+     [12, 5, "Battery lasts me four days."],
+     [4, 5, "Sound is excellent for this price."]
+    ]
+   },
+   {
+    "asin": "SMPLHEAD03",
+    "title": "Pico One Earbuds",
+    "price": 35.0,
+    "currency": "$",
+    "rating": 5.0,
+    "review_count": 1,
+    "monthly_purchases": null,
+    "histogram": null,
+    "prices": [
+     [0, 35.0]
+    ],
+    "reviews": [
+     [6, 5, "Best earbuds ever!!!"]
+    ]
+   },
+   {
+    "asin": "SMPLHEAD04",
+    "title": "BoomTown Max Headphones",
+    "price": 22.0,
+    "currency": "$",
+    "rating": 4.0,
+    "review_count": 5200,
+    "monthly_purchases": 3000,
+    "histogram": {
+     "5": 52,
+     "4": 10,
+     "3": 6,
+     "2": 9,
+     "1": 23
+    },
+    "prices": [
+     [60, 24.0],
+     [30, 24.0],
+     [0, 22.0]
+    ],
+    "reviews": [
+     [80, 5, "Cheap and loud."],
+     [64, 1, "Dead after a week, stopped working."],
+     [49, 2, "Very uncomfortable, they hurt my ears."],
+     [31, 1, "Bluetooth connection drops every minute."],
+     [14, 4, "Fine for the gym."],
+     [8, 1, "Broke in a month."]
+    ]
+   },
+   {
+    "asin": "SMPLHEAD05",
+    "title": "Quill Studio Headphones",
+    "price": 129.0,
+    "currency": "$",
+    "rating": 4.5,
+    "review_count": 410,
+    "monthly_purchases": 60,
+    "histogram": {
+     "5": 70,
+     "4": 18,
+     "3": 6,
+     "2": 3,
+     "1": 3
+    },
+    "prices": [
+     [70, 129.0],
+     [35, 129.0],
+     [0, 129.0]
+    ],
+    "reviews": [
+     [85, 5, "Honest, detailed sound."],
+     [63, 4, "Heavy, but comfortable cushions."],
+     [55, 5, "Built like a tank."],
+     [40, 4, "Sound is superb. Expensive."],
+     [22, 5, "The noise from the office is gone."],
+     [11, 4, "Worth the money if you care about sound."]
+    ]
+   },
+   {
+    "asin": "SMPLHEAD06",
+    "title": "Tern Foldable Headphones",
+    "price": null,
+    "currency": "$",
+    "rating": 4.1,
+    "review_count": 95,
+    "monthly_purchases": null,
+    "histogram": {
+     "5": 50,
+     "4": 28,
+     "3": 12,
+     "2": 6,
+     "1": 4
+    },
+    "prices": [],
+    "reviews": [
+     [140, 4, "Fold small, fit in a coat pocket."],
+     [120, 4, "Good on the train."]
+    ]
+   }
+  ],
+  "electric kettle": [
+   {
+    "asin": "SMPLKETT01",
+    "title": "Copperline Electric Kettle 1.7 L",
+    "price": 39.0,
+    "currency": "$",
+    "rating": 4.6,
+    "review_count": 3300,
+    "monthly_purchases": 1500,
+    "histogram": {
+     "5": 76,
+     "4": 14,
+     "3": 4,
+     "2": 3,
+     "1": 3
+    },
+    "prices": [
+     [70, 44.0],
+     [40, 43.0],
+     [10, 43.0],
+     [0, 39.0]
+    ],
+    "reviews": [
+     [82, 5, "Boils fast and is easy to clean."],
+     [74, 4, "Quick, but a little loud."],
+     [58, 5, "Sturdy and quick."],
+     [44, 5, "Pours well, no drips."],
+     [36, 5, "Fast, and the handle stays cool."],
+     [25, 4, "Easy to clean, a bit loud at the end."],
+     [13, 5, "Boils in two minutes."],
+     [5, 5, "Very quick and simple."]
+    ]
+   },
+   {
+    "asin": "SMPLKETT02",
+    "title": "Fennel Quiet Kettle",
+    "price": 55.0,
+    "currency": "$",
+    "rating": 4.5,
+    "review_count": 720,
+    "monthly_purchases": 200,
+    "histogram": {
+     "5": 68,
+     "4": 20,
+     "3": 6,
+     "2": 3,
+     "1": 3
+    },
+    "prices": [
+     [65, 55.0],
+     [30, 55.0],
+     [0, 55.0]
+    ],
+    "reviews": [
+     [79, 5, "So quiet I check if it is on."],
+     [60, 5, "Quiet and well built."],
+     [51, 4, "Slower than my old one but silent."],
+     [37, 5, "Quiet enough for the bedroom."],
+     [28, 4, "Slow, but no noise."],
+     [16, 5, "Beautiful and quiet."]
+    ]
+   },
+   {
+    "asin": "SMPLKETT03",
+    "title": "Basics Plastic Kettle",
+    "price": 14.0,
+    "currency": "$",
+    "rating": 3.6,
+    "review_count": 980,
+    "monthly_purchases": 700,
+    "histogram": {
+     "5": 40,
+     "4": 18,
+     "3": 10,
+     "2": 12,
+     "1": 20
+    },
+    "prices": [
+     [50, 14.0],
+     [20, 14.0],
+     [0, 14.0]
+    ],
+    "reviews": [
+     [71, 2, "Smells of plastic even after ten boils."],
+     [55, 4, "Cheap and it works."],
+     [41, 1, "Leaking from the bottom after a month."],
+     [24, 1, "The lid broke and it drips everywhere."],
+     [10, 3, "The smell went away after two weeks."]
+    ]
+   },
+   {
+    "asin": "SMPLKETT04",
+    "title": "Wren Travel Kettle",
+    "price": 24.0,
+    "currency": "$",
+    "rating": 4.2,
+    "review_count": 140,
+    "monthly_purchases": null,
+    "histogram": {
+     "5": 58,
+     "4": 22,
+     "3": 10,
+     "2": 6,
+     "1": 4
+    },
+    "prices": [
+     [60, 20.0],
+     [25, 20.0],
+     [0, 24.0]
+    ],
+    "reviews": [
+     [68, 5, "Fits in my bag."],
+     [47, 4, "Small size, good for hotels."],
+     [39, 4, "Easy to pack."],
+     [20, 3, "Takes a while to boil."],
+     [7, 4, "Handy size for one cup."]
+    ]
+   }
+  ],
+  "yoga mat": [
+   {
+    "asin": "SMPLYOGA01",
+    "title": "Fern Cork Yoga Mat",
+    "price": 42.0,
+    "currency": "$",
+    "rating": 4.6,
+    "review_count": 510,
+    "monthly_purchases": 300,
+    "histogram": {
+     "5": 72,
+     "4": 18,
+     "3": 5,
+     "2": 3,
+     "1": 2
+    },
+    "prices": [
+     [60, 48.0],
+     [30, 48.0],
+     [0, 42.0]
+    ],
+    "reviews": [
+     [77, 5, "Best grip I have had."],
+     [62, 5, "No smell at all, great grip."],
+     [48, 4, "Grip is good once it is damp."],
+     [35, 5, "My hands never slip."],
+     [19, 5, "Easy to clean and thick enough."],
+     [8, 4, "A bit heavy to carry."]
+    ]
+   },
+   {
+    "asin": "SMPLYOGA02",
+    "title": "Dune Thick Yoga Mat",
+    "price": 27.0,
+    "currency": "$",
+    "rating": 4.3,
+    "review_count": 1900,
+    "monthly_purchases": 800,
+    "histogram": {
+     "5": 60,
+     "4": 24,
+     "3": 8,
+     "2": 4,
+     "1": 4
+    },
+    "prices": [
+     [55, 25.0],
+     [20, 25.0],
+     [0, 27.0]
+    ],
+    "reviews": [
+     [73, 5, "Kind to my knees, very comfortable."],
+     [59, 5, "Thick and comfortable."],
+     [50, 4, "Good, but a strong smell at first."],
+     [34, 3, "Slippery when I sweat."],
+     [23, 3, "Comfortable but I slip in hot yoga."],
+     [6, 2, "Already peeling at the edges."]
+    ]
+   },
+   {
+    "asin": "SMPLYOGA03",
+    "title": "Studio Lite Mat",
+    "price": 12.0,
+    "currency": "$",
+    "rating": 3.9,
+    "review_count": 75,
+    "monthly_purchases": null,
+    "histogram": null,
+    "prices": [
+     [40, 12.0],
+     [0, 12.0]
+    ],
+    "reviews": [
+     [45, 4, "Light and cheap."],
+     [15, 3, "Too thin for my knees."]
+    ]
+   }
+  ]
+ }
+}
