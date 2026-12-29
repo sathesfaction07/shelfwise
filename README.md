@@ -20,6 +20,41 @@ So the system has four agents, two of which never call an LLM.
 
 ---
 
+## See it work
+
+Choosing headphones, a product with no history, and what happens when the money runs out.
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/demo/demo-dark-narrow.svg">
+  <source media="(max-width: 600px)" srcset="docs/demo/demo-light-narrow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/demo/demo-dark-wide.svg">
+  <img src="docs/demo/demo-light-wide.svg" width="860" alt="Shelfwise demo: choosing a product on evidence, with a limit on what the AI may spend. The same scenes are written out below.">
+</picture>
+
+<details>
+<summary>Read the demo as text</summary>
+
+**1. Which one to buy.** A shopper asks: Headphones A or headphones B?
+
+- *Going by the stars:* A has 4.7 stars, B has 4.4. Buy A. **✗ A’s price is up 30%, and its latest ratings are falling.**
+- *With Shelfwise:* B is 20% cheaper than last month. B’s ratings are rising. Buy B. A scores 0.49, B scores 0.88. **✓ Plain sums. No AI needed.**
+
+**2. Not making things up.** A shopper asks: Is the price of this new product going up or down?
+
+- *What there is to go on:* One price, from one day: $34.99.
+- *With Shelfwise:* Price now: $34.99. Trend: not available. **✓ Says it doesn’t know yet.**
+
+**3. A limit on spending.** The owner sets a limit: Spend no more than 5 cents on AI today
+
+- *What happens:* Each search uses about half a cent of AI. People keep searching.
+- *With Shelfwise:* Pays for 9 searches. “Daily LLM budget of $0.05 reached”. **✓ Stops before the next one. No surprise bill.**
+
+Two of its four agents never use AI, because sums don’t need it. The sums and the limit are the real program. The products are invented, and no AI was called here.
+
+The sums and the spending limit are the real program: [run it yourself](docs/demo/run.py). The products and reviews are invented, the cost of a search is an example, and no AI was called.
+
+</details>
+
 ## How It Works
 
 A user submits a product query and a marketplace. The pipeline runs four stages in sequence, each agent handing enriched data to the next:

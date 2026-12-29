@@ -1,0 +1,29 @@
+{
+ "products": {
+  "Headphones A": {
+   "stars": 4.7,
+   "price_change_percent": 30.0,
+   "rating_change": -1.25,
+   "score": 0.494
+  },
+  "Headphones B": {
+   "stars": 4.4,
+   "price_change_percent": -20.0,
+   "rating_change": 0.5,
+   "score": 0.879
+  }
+ },
+ "new_product_prices": {
+  "current_price": 34.99,
+  "previous_price": null,
+  "min_price": 34.99,
+  "max_price": 34.99,
+  "avg_price": 34.99,
+  "price_change_percent": null,
+  "trend_available": false
+ },
+ "budget": {
+  "searches_paid_for": 9,
+  "message": "Daily LLM budget of $0.05 reached (spent ~$0.0540 across 9 calls today). Raise DAILY_COST_BUDGET_USD in .env to continue."
+ }
+}
