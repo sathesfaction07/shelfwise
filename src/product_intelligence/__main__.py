@@ -2,16 +2,62 @@
 import argparse
 import json
 import sys
+from pathlib import Path
 
 from product_intelligence import config
+from product_intelligence import suppliers as supply
 from product_intelligence.observability import logging as events
 from product_intelligence.pipeline import BadSearchError, Search, collect
 
 
+def suppliers(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(
+        prog="shelfwise suppliers", description="Which supplier should we buy from, and can we "
+        "defend the choice? Puts price, late deliveries and faulty units into one sum of money.")
+    parser.add_argument("offers", type=Path, help="CSV: supplier, price, and if you have them "
+                        "shipping, days, minimum and any yes/no column")
+    parser.add_argument("deliveries", type=Path,
+                        help="CSV of past ones: supplier, promised, delivered, units, faulty")
+    parser.add_argument("--quantity", type=float, required=True, help="units you need")
+    parser.add_argument("--late-day", type=float, required=True,
+                        help="what one day late costs you. Only you know this")
+    parser.add_argument("--faulty-unit", type=float, required=True,
+                        help="what one faulty unit costs you, on top of its price")
+    parser.add_argument("--within", type=float, help="days by which you need it")
+    parser.add_argument("--must", action="append", default=[], metavar="COLUMN",
+                        help="a yes/no column that must be yes. Can be given more than once")
+    parser.add_argument("--title", default="", help="heading of the paper")
+    parser.add_argument("-o", "--out", type=Path, help="write a one-page decision paper (.md)")
+    args = parser.parse_args(argv)
+    if not args.quantity > 0 or not (args.late_day >= 0 and args.faulty_unit >= 0):
+        parser.error("the quantity must be above 0, and the costs can't be negative")
+    try:
+        needs = supply.Needs(args.quantity, args.late_day, args.faulty_unit, args.within,
+                             tuple(args.must))
+        choice = supply.choose(supply.read_offers(args.offers),
+                               supply.read_deliveries(args.deliveries), needs)
+        print(supply.as_text(choice))
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(supply.as_paper(choice, args.title), encoding="utf-8",
+                                newline="\n")
+            print(f"\nwrote {args.out}")
+    except (OSError, supply.SupplierError) as exc:
+        print(exc, file=sys.stderr)
+        return 2
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["suppliers"]:
+        for stream in (sys.stdout, sys.stderr):
+            stream.reconfigure(encoding="utf-8")
+        return suppliers(argv[1:])
     parser = argparse.ArgumentParser(
         prog="shelfwise", description="Compare products on evidence and pick one. Uses an "
-        "invented sample shop unless DATA_SOURCE=amazon is set.")
+        "invented sample shop unless DATA_SOURCE=amazon is set. For choosing a supplier: "
+        "shelfwise suppliers --help")
     parser.add_argument("product", nargs="?", default="wireless headphones",
                         help='what to look for (default: "wireless headphones")')
     parser.add_argument("--country", default="US", help="marketplace, such as US, UK or IN")

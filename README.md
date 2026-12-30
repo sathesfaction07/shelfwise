@@ -1,5 +1,88 @@
 # Shelfwise
 
+**Which supplier should we buy from, and can we defend the choice?**
+
+The lowest price is easy to defend and often wrong: late and faulty deliveries cost money too. Points and weights ("quality 30%, price 40%") hide the choice in the weights, and nobody can say where they came from.
+
+Shelfwise puts everything into one sum of money for the order you are about to place. It says how sure your past deliveries make it, what speaks against the choice, and what would have to be different for another supplier to win. Then it writes one page you can file.
+
+```bash
+git clone https://github.com/sathesfaction07/shelfwise && cd shelfwise
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -e .
+shelfwise suppliers examples/offers.csv examples/deliveries.csv --quantity 400 --late-day 150 --faulty-unit 45 --within 14 --must certified -o output/decision.md
+```
+
+```
+Too close to call between Cedar Trade and Birch & Co. The past deliveries don't separate them, so another reason may decide. On average Birch & Co costs the least, by 15.
+
+What 400 units really cost
+                  price     late   faulty   in total   likely between
+Birch & Co        8,020       61      186      8,267   8,215 and 8,347
+Cedar Trade       7,960       86      236      8,282   8,142 and 8,629
+Alder Works       7,450      573      525      8,547   8,329 and 8,787
+
+What that is based on
+  Birch & Co: 3 of 41 deliveries late, 1.0% of units faulty
+  Cedar Trade: 0 of 4 deliveries late, 1.1% of units faulty
+  Alder Works: 12 of 34 deliveries late, 3.0% of units faulty
+
+Left out
+  Dogwood: needs 30 days, and you have 14
+  Elder Supply: not certified
+
+What speaks against Birch & Co
+  Cedar Trade asks 0.30 less a unit, promises delivery 3 day(s) sooner
+  Alder Works asks 1.50 less a unit, promises delivery 2 day(s) sooner
+
+Another supplier would be the better choice
+  Alder Works, if a day late cost you less than 68 instead of 150
+  Cedar Trade, if a faulty unit cost you less than 31 instead of 45
+  Cedar Trade, if Birch & Co's price rose by more than 0.04 a unit (0.2%)
+```
+
+Alder Works has the lowest price of the three and costs the most in the end. Cedar Trade has never been late, but four deliveries are too few to prove much, and it says so. The page it writes looks [like this](examples/decision.md). The suppliers are invented, by [examples/make.py](examples/make.py).
+
+## With your own numbers
+
+- **Offers:** a CSV file with `supplier` and `price` for one unit. If you have them: `shipping`, `days` until delivery, `minimum` order, and any yes/no column such as `certified`.
+- **Past deliveries:** a CSV file with `supplier`, `promised`, `delivered`, `units` and `faulty`.
+- **`--late-day` and `--faulty-unit`:** what one day late and one faulty unit cost you. Only you know this, so the program asks and doesn't guess. If you aren't sure, look at the last lines: here Birch & Co stays ahead of Alder Works as long as a day late costs more than 68.
+- **`--within 14` and `--must certified`:** what an offer has to meet to count at all. Everything left out is listed with the reason.
+
+A short record is mixed with two average deliveries, so three lucky ones don't make a supplier perfect, and a new supplier gets the average. No AI is used, and nothing leaves your computer.
+
+## Does it choose well?
+
+[scripts/check_suppliers.py](scripts/check_suppliers.py) makes up markets where the truth is known. This is what each way of choosing cost more than the supplier that was really the cheapest, for an order of about 8,000:
+
+| | Lowest price | Each supplier's own record | Shelfwise |
+|:--|--:|--:|--:|
+| Suppliers differ a lot, 3 deliveries each | 110 | 23 | 34 |
+| the same, 10 deliveries | 72 | 19 | 18 |
+| the same, 40 deliveries | 99 | 7 | 4 |
+| Suppliers are much alike, 3 deliveries each | 6 | 30 | 12 |
+| the same, 10 deliveries | 8 | 18 | 13 |
+| the same, 40 deliveries | 7 | 9 | 7 |
+
+So the big step is to count late and faulty deliveries at all. If all suppliers are much alike, simply taking the lowest price is just as good or better. When it said it was about 88% sure, it was right 84% of the time, and at 99% it was right 99% of the time.
+
+The one setting, two average deliveries, was picked on other made-up markets. These numbers come from fresh ones ([full output](results/suppliers.txt)).
+
+## What it can't tell you
+
+- Whether a supplier is close to bankruptcy, treats people well, or can be replaced quickly.
+- What happens if everything comes from one supplier.
+- Anything the past doesn't show. A new factory or a new owner makes old deliveries worth less.
+- It hasn't been used for a real purchase.
+
+---
+
+# Choosing a product
+
+The project began with a shopper's question, and that part still works, with a web page.
+
 Which one should I buy? Shelfwise compares products on evidence, picks one, and says why: recent
 reviews, star rating, price against its usual price, and whether buyers are getting happier or not.
 The choice is plain sums. An AI is optional, may only write the explanation, and has a hard daily
@@ -155,7 +238,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-134 tests, 95% of the code covered. None contacts Amazon or AWS. Some start real Chrome and read
+152 tests, 95% of the code covered. None contacts Amazon or AWS. Some start real Chrome and read
 imitation shop pages made by the test; without Chrome those are skipped.
 
 The reader for prices, stars and dates was also tried once on 34 lines it had not been written for,
@@ -177,6 +260,7 @@ lines were written for the test in Amazon's style, not collected from Amazon.
 
 | Path | What |
 |:--|:--|
+| `src/product_intelligence/suppliers.py` | choosing a supplier; it shares nothing with the rest |
 | `src/product_intelligence/pipeline.py` | the four steps, used by the page, the terminal and AgentCore |
 | `src/product_intelligence/agents/` | one file per step, and the checks on AI text |
 | `src/product_intelligence/analysis/` | the sums: reviews, prices, direction, topics, score |

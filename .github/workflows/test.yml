@@ -28,6 +28,12 @@ jobs:
       - name: Test
         run: pytest -q --cov=src --cov-report=term-missing --cov-fail-under=85
 
+      - name: Choose a supplier and write the decision paper
+        run: |
+          shelfwise suppliers examples/offers.csv examples/deliveries.csv --quantity 400 --late-day 150 --faulty-unit 45 --within 14 --must certified --title "Packaging for spring" -o output/decision.md
+          diff output/decision.md examples/decision.md
+          python scripts/check_suppliers.py 20
+
   test-windows:
     # The Linux job runs the full suite plus this project's own checks. This job runs the
     # test suite on Windows, where the default encoding is cp1252 and paths use backslashes:

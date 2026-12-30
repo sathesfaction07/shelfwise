@@ -1,5 +1,8 @@
 # How Shelfwise fits together
 
+Choosing a supplier is one file, `suppliers.py`, that uses nothing else here; see
+`docs/adr/002-one-sum-of-money.md`. The rest of this page is about choosing a product.
+
 ```
 web page, terminal, AgentCore
             |

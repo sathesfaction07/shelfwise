@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "shelfwise"
 version = "2.0.0"
-description = "Compares products on evidence and picks one, with plain sums, an optional AI and a hard limit on what it may cost"
+description = "Which supplier should we buy from, and can we defend the choice? Price, late and faulty deliveries in one sum of money"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.11"

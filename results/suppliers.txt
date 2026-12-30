@@ -1,0 +1,19 @@
+300 made-up markets for each line. Shown: what the choice costs more than the supplier
+that is really cheapest, for an order of about 8,000
+
+Suppliers differ a lot      lowest price  own record only  shelfwise
+  about  3 deliveries each            110               23         34
+  about 10 deliveries each             72               19         18
+  about 40 deliveries each             99                7          4
+
+Suppliers are much alike    lowest price  own record only  shelfwise
+  about  3 deliveries each              6               30         12
+  about 10 deliveries each              8               18         13
+  about 40 deliveries each              7                9          7
+
+When it says it is this sure, how often is its choice really the cheapest?
+  says  44%: right  36%  (45 markets)
+  says  57%: right  58%  (128 markets)
+  says  72%: right  71%  (170 markets)
+  says  88%: right  84%  (285 markets)
+  says  99%: right  99%  (1172 markets)
